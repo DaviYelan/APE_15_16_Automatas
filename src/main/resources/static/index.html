@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Práctica 16 - Stanford CoreNLP</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <h1>Práctica 16</h1>
+            <p class="subtitle">Análisis NLP en Español con Stanford CoreNLP</p>
+            <p class="course">Teoría de Autómatas y Computabilidad Avanzada</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="input-section">
+            <div class="input-card">
+                <h2>Entrada de texto</h2>
+                <textarea id="inputText" placeholder="Ingrese una oración en español...&#10;&#10;Ejemplo: María estudia porque mañana tiene un examen." rows="4"></textarea>
+                <div class="button-group">
+                    <button id="btnAnalyze" class="btn btn-primary" onclick="analyzeSentence()">Analizar</button>
+                    <button id="btnSimple" class="btn btn-secondary" onclick="simpleAnalysis()">Análisis Simple</button>
+                    <button id="btnClassify" class="btn btn-accent" onclick="classifySentence()">Clasificar</button>
+                    <button id="btnClean" class="btn btn-outline" onclick="cleanAll()">Limpiar</button>
+                </div>
+                <div class="quick-sentences">
+                    <p class="quick-label">Oraciones de ejemplo:</p>
+                    <div class="quick-btns">
+                        <button class="quick-btn" onclick="loadExample('María estudia porque mañana tiene un examen.')">María estudia porque...</button>
+                        <button class="quick-btn" onclick="loadExample('Pedro llegó y Ana salió.')">Pedro llegó y Ana...</button>
+                        <button class="quick-btn" onclick="loadExample('Aunque llueve iremos al parque.')">Aunque llueve...</button>
+                        <button class="quick-btn" onclick="loadExample('Si estudias aprobarás.')">Si estudias...</button>
+                        <button class="quick-btn" onclick="loadExample('Juan cocina mientras Ana limpia.')">Juan cocina mientras...</button>
+                        <button class="quick-btn" onclick="loadExample('Pedro compró un automóvil.')">Pedro compró un auto...</button>
+                        <button class="quick-btn" onclick="loadExample('Ana cocina la cena.')">Ana cocina la cena...</button>
+                        <button class="quick-btn" onclick="loadExample('Luis juega fútbol.')">Luis juega fútbol...</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div id="errorMessage" class="error-message" style="display: none;"></div>
+        <div id="loadingIndicator" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <span>Procesando con Stanford CoreNLP...</span>
+        </div>
+
+        <section id="resultsSection" class="results-section" style="display: none;">
+            <h2>Resultados del Análisis</h2>
+
+            <div class="card-grid">
+                <div class="card" id="cardTokens" style="display: none;">
+                    <div class="card-header">
+                        <h3>Tokens</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="tokensTable">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Palabra</th>
+                                        <th>POS</th>
+                                        <th>Lema</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="cardDependencies" style="display: none;">
+                    <div class="card-header">
+                        <h3>Dependencias Gramaticales</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table id="depsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Gobernante</th>
+                                        <th>Relación</th>
+                                        <th>Dependiente</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-full" id="cardTree" style="display: none;">
+                    <div class="card-header">
+                        <h3>Árbol Sintáctico</h3>
+                    </div>
+                    <div class="card-body">
+                        <pre id="treeOutput" class="tree-output"></pre>
+                    </div>
+                </div>
+
+                <div class="card" id="cardClassification" style="display: none;">
+                    <div class="card-header">
+                        <h3>Clasificación</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="result-item">
+                            <span class="result-label">Tipo:</span>
+                            <span class="result-value" id="sentenceType">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Conector detectado:</span>
+                            <span class="result-value" id="detectedConnector">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="cardRelation" style="display: none;">
+                    <div class="card-header">
+                        <h3>Relación Semántica</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="result-item">
+                            <span class="result-label">Relación:</span>
+                            <span class="result-value" id="semanticRelation">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="cardSimple" style="display: none;">
+                    <div class="card-header">
+                        <h3>Análisis Simple (Actividad 3)</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="result-item">
+                            <span class="result-label">Sujeto:</span>
+                            <span class="result-value" id="subjectResult">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Verbo principal:</span>
+                            <span class="result-value" id="verbResult">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Objeto directo:</span>
+                            <span class="result-value" id="objectResult">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" id="cardProcessingTime" style="display: none;">
+                    <div class="card-header">
+                        <h3>Rendimiento</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="result-item">
+                            <span class="result-label">Tiempo de procesamiento:</span>
+                            <span class="result-value" id="processingTime">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="comparisonSection" class="comparison-section">
+            <h2>Comparación: Stanford CoreNLP vs spaCy</h2>
+            <div class="comparison-table-container">
+                <table id="comparisonTable" class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Característica</th>
+                            <th>Stanford CoreNLP</th>
+                            <th>spaCy</th>
+                            <th>Notas</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Práctica 16 — Teoría de Autómatas y Computabilidad Avanzada | Stanford CoreNLP en Java</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
