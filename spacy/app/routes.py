@@ -8,10 +8,22 @@ from flask import Blueprint, request, jsonify
 from app.analyzer import analyze_sentence
 
 # Inicializa el Blueprint para agrupar las rutas modulares del analizador
-bp = Blueprint("spacy_api", __name__, url_prefix="/api")
+bp = Blueprint("spacy_api", __name__)
 
-@bp.route("/analyze", methods=["POST"])
+@bp.route("/", methods=["GET"])
+def home():
+    """
+    Ruta raiz de bienvenida para informar el estado del backend API.
+    """
+    return jsonify({
+        "status": "spaCy Backend API Activo",
+        "message": "El servidor backend esta corriendo correctamente. Para usar la interfaz grafica, abre http://localhost:5173 en tu navegador.",
+        "api_endpoint": "POST /api/analyze"
+    }), 200
+
+@bp.route("/api/analyze", methods=["POST"])
 def analyze():
+
     """
     Ruta POST que recibe una oracion en formato JSON y devuelve el analisis linguistico completo.
     
