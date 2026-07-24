@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis NLP en Español — CoreNLP y spaCy</title>
+    <meta name="description" content="Interfaz unificada de análisis morfosintáctico en español: Stanford CoreNLP (Java) y spaCy (Python).">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- ==================== NAVBAR ==================== -->
+    <header class="navbar">
+        <div class="navbar-inner">
+            <div class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>
+                    </svg>
+                </span>
+                <div class="brand-text">
+                    <span class="brand-title">Análisis NLP en Español</span>
+                    <span class="brand-subtitle">Teoría de Autómatas y Computabilidad Avanzada</span>
+                </div>
+            </div>
+
+            <nav class="nav-links" aria-label="Navegación principal">
+                <button class="nav-link is-active" data-view="stanford" type="button">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>
+                    </svg>
+                    Análisis Stanford NLP
+                </button>
+                <button class="nav-link" data-view="spacy" type="button">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>
+                    </svg>
+                    Análisis spaCy
+                </button>
+                <button class="nav-link" data-view="comparativa" type="button">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>
+                    </svg>
+                    Comparativa
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- ==================== VISTA: STANFORD CoreNLP ==================== -->
+        <section id="view-stanford" class="view is-active" aria-labelledby="stanford-title">
+            <div class="view-head">
+                <h1 id="stanford-title" class="view-title">Análisis con Stanford CoreNLP</h1>
+                <p class="view-lead">Análisis léxico y sintáctico en español mediante un pipeline Java: tokenización, POS, lemas, árbol de constituyentes y dependencias gramaticales.</p>
+            </div>
+
+            <div class="input-card">
+                <div class="card-title-row">
+                    <svg class="card-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                    </svg>
+                    <h2>Entrada de texto</h2>
+                </div>
+                <textarea id="inputText" placeholder="Ingrese una oración en español…&#10;Ejemplo: María estudia porque mañana tiene un examen." rows="4"></textarea>
+                <div class="button-group">
+                    <button id="btnAnalyze" class="btn btn-primary" type="button">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        Analizar
+                    </button>
+                    <button id="btnSimple" class="btn btn-secondary" type="button">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>
+                        Análisis Simple
+                    </button>
+                    <button id="btnClassify" class="btn btn-secondary" type="button">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+                        Clasificar
+                    </button>
+                    <button id="btnClean" class="btn btn-ghost" type="button">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+                        Limpiar
+                    </button>
+                </div>
+                <div class="quick-sentences">
+                    <p class="quick-label">Oraciones de ejemplo</p>
+                    <div class="quick-btns">
+                        <button class="quick-btn" type="button">María estudia porque mañana tiene un examen.</button>
+                        <button class="quick-btn" type="button">Pedro llegó y Ana salió.</button>
+                        <button class="quick-btn" type="button">Aunque llueve iremos al parque.</button>
+                        <button class="quick-btn" type="button">Si estudias aprobarás.</button>
+                        <button class="quick-btn" type="button">Juan cocina mientras Ana limpia.</button>
+                        <button class="quick-btn" type="button">Pedro compró un automóvil.</button>
+                        <button class="quick-btn" type="button">Ana cocina la cena.</button>
+                        <button class="quick-btn" type="button">Luis juega fútbol.</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="errorMessage" class="error-message" role="alert" hidden>
+                <svg class="feedback-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+                <span id="errorText"></span>
+            </div>
+
+            <div id="loadingIndicator" class="loading" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <span>Procesando con Stanford CoreNLP…</span>
+            </div>
+
+            <section id="resultsSection" class="results-section" hidden aria-live="polite">
+                <h2 class="section-title">Resultados del análisis</h2>
+
+                <div class="card-grid">
+                    <article class="card" id="cardTokens" hidden>
+                        <div class="card-header">
+                            <svg class="card-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+                            <h3>Tokens</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table id="tokensTable">
+                                    <thead>
+                                        <tr><th>#</th><th>Palabra</th><th>POS</th><th>Lema</th></tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card" id="cardDependencies" hidden>
+                        <div class="card-header">
+                            <svg class="card-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><path d="M18 9v2c0 .6-.4 1-1 1H7c-.6 0-1-.4-1-1V9"/><path d="M12 12v3"/></svg>
+                            <h3>Dependencias gramaticales</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table id="depsTable">
+                                    <thead>
+                                        <tr><th>Gobernante</th><th>Relación</th><th>Dependiente</th></tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card card-full" id="cardTree" hidden>
+                        <div class="card-header">
+                            <svg class="card-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12h-8"/><path d="M21 6H8"/><path d="M21 18h-8"/><path d="M3 6v4c0 1.1.9 2 2 2h3"/><path d="M3 10v6c0 1.1.9 2 2 2h3"/></svg>
+                            <h3>Árbol sintáctico</h3>
+                        </div>
+                        <div class="card-body">
+                            <pre id="treeOutput" class="tree-output"></pre>
+                        </div>
+                    </article>
+
+                    <article class="card" id="cardClassification" hidden>
+                        <div class="card-header">
+                            <svg class="card-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z"/><rect x="3" y="14" width="7" height="7" rx="1"/><circle cx="17.5" cy="17.5" r="3.5"/></svg>
+                            <h3>Clasificación</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="result-item">
+                                <span class="result-label">Tipo de oración</span>
+                                <span class="result-value" id="sentenceType">—</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Conector detectado</span>
+                                <span class="result-value" id="detectedConnector">—</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card" id="cardRelation" hidden>
+                        <div class="card-header">
+                            <svg class="card-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="6" x2="6" y1="3" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
+                            <h3>Relación semántica</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="result-item">
+                                <span class="result-label">Relación</span>
+                                <span class="result-value" id="semanticRelation">—</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card" id="cardSimple" hidden>
+                        <div class="card-header">
+                            <svg class="card-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                            <h3>Estructura básica</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="result-item">
+                                <span class="result-label">Sujeto</span>
+                                <span class="result-value" id="subjectResult">—</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Verbo principal</span>
+                                <span class="result-value" id="verbResult">—</span>
+                            </div>
+                            <div class="result-item">
+                                <span class="result-label">Objeto directo</span>
+                                <span class="result-value" id="objectResult">—</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card" id="cardProcessingTime" hidden>
+                        <div class="card-header">
+                            <svg class="card-header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>
+                            <h3>Rendimiento</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="result-item">
+                                <span class="result-label">Tiempo de procesamiento</span>
+                                <span class="result-value" id="processingTime">—</span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+        </section>
+
+        <!-- ==================== VISTA: spaCy (iframe) ==================== -->
+        <section id="view-spacy" class="view" aria-labelledby="spacy-title">
+            <div class="view-head">
+                <h1 id="spacy-title" class="view-title">Análisis con spaCy</h1>
+                <p class="view-lead">Implementación independiente en Python (Flask + spaCy) con interfaz en React. Se muestra embebida; su lógica se ejecuta en su propio backend, sin modificaciones.</p>
+            </div>
+
+            <div class="embed-notice">
+                <svg class="feedback-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                <div class="embed-notice-text">
+                    <span>Para visualizar esta sección deben estar en ejecución el frontend React (<code>http://localhost:5173</code>) y el backend Flask (<code>http://localhost:5000</code>).</span>
+                </div>
+                <div class="embed-actions">
+                    <button id="btnReloadSpacy" class="btn btn-ghost btn-sm" type="button">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+                        Recargar
+                    </button>
+                    <a id="btnOpenSpacy" class="btn btn-secondary btn-sm" href="http://localhost:5173" target="_blank" rel="noopener">
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/></svg>
+                        Abrir en pestaña
+                    </a>
+                </div>
+            </div>
+
+            <div class="embed-frame-wrap">
+                <iframe id="spacyFrame" class="embed-frame" title="Análisis con spaCy" src="about:blank" loading="lazy"></iframe>
+            </div>
+        </section>
+
+        <!-- ==================== VISTA: COMPARATIVA ==================== -->
+        <section id="view-comparativa" class="view" aria-labelledby="comparativa-title">
+            <div class="view-head">
+                <h1 id="comparativa-title" class="view-title">Comparativa: Stanford CoreNLP vs spaCy</h1>
+                <p class="view-lead">Contraste técnico de ambas tecnologías de procesamiento de lenguaje natural aplicadas al análisis morfosintáctico en español.</p>
+            </div>
+
+            <div class="compare-legend">
+                <span class="legend-item"><span class="legend-swatch swatch-corenlp"></span>Stanford CoreNLP · Java</span>
+                <span class="legend-item"><span class="legend-swatch swatch-spacy"></span>spaCy · Python</span>
+            </div>
+
+            <div class="comparison-table-container">
+                <table id="comparisonTable" class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Característica</th>
+                            <th scope="col">Stanford CoreNLP</th>
+                            <th scope="col">spaCy</th>
+                            <th scope="col">Observación</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <p id="comparisonError" class="compare-note" hidden></p>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>Teoría de Autómatas y Computabilidad Avanzada · Interfaz unificada de análisis NLP en español (Stanford CoreNLP · spaCy)</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
